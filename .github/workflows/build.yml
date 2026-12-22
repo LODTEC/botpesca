@@ -1,5 +1,7 @@
 name: apk
 on: [push, workflow_dispatch]
+permissions:
+  contents: write
 jobs:
   apk:
     runs-on: ubuntu-latest
@@ -10,5 +12,10 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with: {gradle-version: '8.7'}
       - run: unzip -o bot-pesca.zip && gradle assembleDebug
-      - uses: actions/upload-artifact@v4
-        with: {name: bot-pesca-apk, path: app/build/outputs/apk/debug/app-debug.apk}
+      - env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          N=$(grep -oP 'versionCode \K[0-9]+' app/build.gradle)
+          cp app/build/outputs/apk/debug/app-debug.apk bot-pesca.apk
+          gh release create v$N bot-pesca.apk --title "Versão $N" --notes "Bot de Pesca versão $N" --latest || gh release upload v$N bot-pesca.apk --clobber
