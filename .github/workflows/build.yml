@@ -18,4 +18,4 @@ jobs:
         run: |
           N=$(grep -oP 'versionCode \K[0-9]+' app/build.gradle)
           cp app/build/outputs/apk/debug/app-debug.apk bot-pesca.apk
-          gh release create v$N bot-pesca.apk --title "Versão $N" --notes "Bot de Pesca versão $N" --latest || gh release upload v$N bot-pesca.apk --clobber
+          gh release create v$N bot-pesca.apk novidades.txt --title "Versão $N" --notes "Bot de Pesca versão $N" --latest || gh release upload v$N bot-pesca.apk novidades.txt --clobber
